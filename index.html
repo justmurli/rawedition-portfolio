@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raw Edition — @rawedition.co · Visual Storytelling &amp; Edits</title>
+  <meta name="description" content="Portfolio of Raw Edition (@rawedition.co) — cinematic edits, reels, motion & visual storytelling." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400;1,6..72,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-row">
+      <div class="preloader-left" id="pre-left"></div>
+      <div class="preloader-center" id="pre-center"></div>
+      <div class="preloader-right" id="pre-right"></div>
+    </div>
+    <div class="preloader-count" id="pre-count">000</div>
+  </div>
+
+  <!-- View 1 — Gallery Sphere (#gallery) -->
+  <section class="view is-active" id="view-gallery" aria-label="Gallery Sphere">
+    <canvas id="gallery-canvas"></canvas>
+    <div class="gal-hint" id="gal-hint">DRAG TO EXPLORE</div>
+    <div class="gal-caption" id="gal-caption"></div>
+
+    <div class="gal-overview" id="gal-overview" role="dialog" aria-label="Clip overview">
+      <div class="gal-overview-head">
+        <div class="gal-overview-titlewrap">
+          <span class="gal-overview-title" id="ov-title"></span>
+          <span class="gal-overview-meta" id="ov-meta"></span>
+        </div>
+        <div class="gal-overview-actions">
+          <button class="pill-btn pill-btn--light" id="ov-play" type="button" hidden>Play</button>
+          <button class="pill-btn" id="ov-close" type="button">Close</button>
+        </div>
+      </div>
+      <p class="gal-overview-desc" id="ov-desc"></p>
+      <div class="gal-overview-tags" id="ov-tags"></div>
+    </div>
+  </section>
+
+  <!-- View 2 — Projects / Index (#projects) -->
+  <section class="view" id="view-projects" aria-label="Projects">
+    <div class="projects-inner">
+      <h1 class="projects-heading" id="projects-heading"></h1>
+      <div class="projects-grid" id="projects-grid"></div>
+      <footer class="projects-footer" id="projects-footer"></footer>
+    </div>
+  </section>
+
+  <!-- View 3 — About / Studio (#about) -->
+  <section class="view" id="view-about" aria-label="About">
+    <canvas id="about-canvas"></canvas>
+    <div class="about-orbit" id="about-orbit">
+      <div class="about-track" id="about-track"></div>
+    </div>
+    <div class="about-hint" id="about-hint">SCROLL TO ORBIT</div>
+  </section>
+
+  <!-- Fullscreen Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Video player">
+    <div class="lightbox-inner">
+      <div class="lightbox-stage" id="lb-stage"></div>
+      <div class="lightbox-meta">
+        <div class="lightbox-head">
+          <div class="lightbox-titlewrap">
+            <span class="lightbox-title" id="lb-title"></span>
+            <span class="lightbox-role" id="lb-role"></span>
+          </div>
+          <button class="pill-btn" id="lb-close" type="button">Close</button>
+        </div>
+        <p class="lightbox-desc" id="lb-desc"></p>
+        <p class="lightbox-tools" id="lb-tools"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Cursor Followers -->
+  <div class="cursor-pill" id="cursor-pill">Overview</div>
+  <div class="cursor-circle" id="cursor-circle">View</div>
+
+  <!-- Floating Bottom Glass Dock -->
+  <div class="dock-wrap">
+    <div class="dock-menu" id="dock-menu" role="menu" aria-label="Quick navigation">
+      <p class="dock-menu-note" id="dock-menu-note"></p>
+      <div class="dock-menu-links">
+        <button class="dock-menu-link" type="button" data-route="about">
+          <span>Studio</span><span>03</span>
+        </button>
+        <button class="dock-menu-link" type="button" data-route="projects">
+          <span>Index</span><span>02</span>
+        </button>
+        <button class="dock-menu-link" type="button" data-route="gallery">
+          <span>Sphere</span><span>01</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="dock" aria-label="Primary">
+      <a class="dock-brand" href="#gallery" id="dock-brand" data-route="gallery"></a>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <div class="dock-tabs">
+        <button class="dock-tab is-active" type="button" data-route="gallery" aria-label="Gallery 1">
+          <span class="dock-tab-label">Gallery</span>
+          <span class="dock-tab-num">1</span>
+        </button>
+        <button class="dock-tab" type="button" data-route="projects" aria-label="Projects 2">
+          <span class="dock-tab-label">Projects</span>
+          <span class="dock-tab-num">2</span>
+        </button>
+        <button class="dock-tab" type="button" data-route="about" aria-label="About 3">
+          <span class="dock-tab-label">About</span>
+          <span class="dock-tab-num">3</span>
+        </button>
+      </div>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <button
+        class="dock-menu-btn"
+        id="dock-menu-btn"
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="dock-menu"
+      >
+        <span class="dock-dot"></span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
