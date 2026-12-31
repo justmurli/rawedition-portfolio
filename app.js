@@ -226,61 +226,167 @@ function createSlotPlaceholderTexture(slot, index) {
   const ctx = canvas.getContext("2d");
 
   const hasClip = Boolean(slot.driveId || slot.filled);
+  const [cTop, cBottom, cGlow] = slot.palette || ["#1c1c20", "#111114", "#2c2c32"];
+
+  // Base cinematic thumbnail gradient
   const grad = ctx.createLinearGradient(0, 0, w, h);
   if (hasClip) {
-    grad.addColorStop(0, "#1d1d21");
-    grad.addColorStop(0.55, "#131316");
-    grad.addColorStop(1, "#0d0d10");
+    grad.addColorStop(0, cTop);
+    grad.addColorStop(0.55, cBottom);
+    grad.addColorStop(1, "#0b0b0d");
   } else {
-    grad.addColorStop(0, "#141416");
-    grad.addColorStop(1, "#0e0e10");
+    grad.addColorStop(0, "#19191d");
+    grad.addColorStop(1, "#101013");
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle radial sheen
-  const rad = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, w * 0.65);
-  rad.addColorStop(0, hasClip ? "rgba(237,237,235,0.08)" : "rgba(237,237,235,0.035)");
-  rad.addColorStop(1, "rgba(0,0,0,0)");
+  // Off-center studio light / bokeh glow so each card reads as a framed thumbnail
+  const glowX = hasClip ? w * (0.28 + ((index * 19) % 45) / 100) : w * 0.5;
+  const glowY = hasClip ? h * 0.36 : h * 0.45;
+  const rad = ctx.createRadialGradient(glowX, glowY, 16, glowX, glowY, w * 0.72);
+  if (hasClip) {
+    rad.addColorStop(0, cGlow);
+    rad.addColorStop(0.55, "rgba(255,255,255,0.03)");
+    rad.addColorStop(1, "rgba(0,0,0,0)");
+  } else {
+    rad.addColorStop(0, "rgba(237,237,235,0.06)");
+    rad.addColorStop(1, "rgba(0,0,0,0)");
+  }
   ctx.fillStyle = rad;
   ctx.fillRect(0, 0, w, h);
 
-  // Hairline frame
-  ctx.strokeStyle = hasClip ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.055)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(1, 1, w - 2, h - 2);
+  // Subtle horizontal cinema vignette along bottom for text legibility
+  const botGrad = ctx.createLinearGradient(0, h * 0.52, 0, h);
+  botGrad.addColorStop(0, "rgba(0,0,0,0)");
+  botGrad.addColorStop(1, hasClip ? "rgba(0,0,0,0.68)" : "rgba(0,0,0,0.38)");
+  ctx.fillStyle = botGrad;
+  ctx.fillRect(0, h * 0.52, w, h * 0.48);
 
-  // Subtle corner slot number
-  ctx.fillStyle = hasClip ? "rgba(237,237,235,0.6)" : "rgba(138,138,136,0.42)";
-  ctx.font = `500 ${isPortrait ? 20 : 22}px Geist, sans-serif`;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "top";
-  ctx.fillText(String(index + 1).padStart(2, "0"), 28, 26);
+  // Crisp subtle film grain / scan texture
+  ctx.fillStyle = "rgba(255,255,255,0.028)";
+  for (let i = 0; i < (hasClip ? 420 : 180); i++) {
+    const gx = (i * 197 + index * 53) % w;
+    const gy = (i * 311 + index * 97) % h;
+    ctx.fillRect(gx, gy, 2, 2);
+  }
 
-  // Aspect pill top-right
-  ctx.textAlign = "right";
-  ctx.fillStyle = hasClip ? "rgba(237,237,235,0.42)" : "rgba(138,138,136,0.3)";
-  ctx.font = `400 ${isPortrait ? 16 : 18}px Geist, sans-serif`;
-  ctx.fillText(isPortrait ? "9:16" : "16:9", w - 28, 28);
-
-  // Center editorial label
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  // Subtle diagonal sheen stripe
   if (hasClip) {
-    ctx.fillStyle = "rgba(237,237,235,0.88)";
-    ctx.font = `italic 400 ${isPortrait ? 34 : 42}px Newsreader, Georgia, serif`;
-    wrapCanvasText(ctx, slot.title, w / 2, h / 2 - 6, w - 90, isPortrait ? 42 : 50);
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.5);
+    ctx.rotate(-0.35);
+    const sheen = ctx.createLinearGradient(-w, 0, w, 0);
+    sheen.addColorStop(0, "rgba(255,255,255,0)");
+    sheen.addColorStop(0.5, "rgba(255,255,255,0.065)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(-w, -h * 0.14, w * 2, h * 0.28);
+    ctx.restore();
+  }
 
-    ctx.fillStyle = "rgba(138,138,136,0.75)";
-    ctx.font = `500 ${isPortrait ? 15 : 16}px Geist, sans-serif`;
-    ctx.fillText((slot.category || "VIDEO").toUpperCase() + "  ·  CLICK TO PREVIEW", w / 2, h - 42);
+  // Outer thumbnail border
+  ctx.strokeStyle = hasClip ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.1)";
+  ctx.lineWidth = hasClip ? 3 : 2;
+  ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
+
+  // Viewfinder corner ticks (classic camera/video thumbnail look)
+  const tickLen = isPortrait ? 20 : 24;
+  const pad = 22;
+  ctx.strokeStyle = hasClip ? "rgba(237,237,235,0.52)" : "rgba(237,237,235,0.16)";
+  ctx.lineWidth = 2;
+  // top-left
+  ctx.beginPath();
+  ctx.moveTo(pad, pad + tickLen);
+  ctx.lineTo(pad, pad);
+  ctx.lineTo(pad + tickLen, pad);
+  // top-right
+  ctx.moveTo(w - pad - tickLen, pad);
+  ctx.lineTo(w - pad, pad);
+  ctx.lineTo(w - pad, pad + tickLen);
+  // bottom-left
+  ctx.moveTo(pad, h - pad - tickLen);
+  ctx.lineTo(pad, h - pad);
+  ctx.lineTo(pad + tickLen, h - pad);
+  // bottom-right
+  ctx.moveTo(w - pad - tickLen, h - pad);
+  ctx.lineTo(w - pad, h - pad);
+  ctx.lineTo(w - pad, h - pad - tickLen);
+  ctx.stroke();
+
+  if (hasClip) {
+    // Top-left category pill badge
+    const badgeLabel = `${String(index + 1).padStart(2, "0")}  ${(slot.category || "Video").toUpperCase()}`;
+    ctx.font = `600 ${isPortrait ? 16 : 18}px Geist, sans-serif`;
+    const bw = ctx.measureText(badgeLabel).width + 28;
+    const bh = isPortrait ? 34 : 36;
+    ctx.fillStyle = "rgba(18,18,20,0.68)";
+    ctx.fillRect(36, 36, bw, bh);
+    ctx.strokeStyle = "rgba(255,255,255,0.18)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(36, 36, bw, bh);
+    ctx.fillStyle = "#ededeb";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(badgeLabel, 50, 36 + bh / 2 + 1);
+
+    // Top-right aspect label
+    ctx.textAlign = "right";
+    ctx.fillStyle = "rgba(237,237,235,0.72)";
+    ctx.font = `500 ${isPortrait ? 15 : 17}px Geist, sans-serif`;
+    ctx.fillText(isPortrait ? "9:16" : "16:9", w - 38, 36 + bh / 2 + 1);
+
+    // Center frosted play button circle
+    const playR = isPortrait ? 44 : 46;
+    const playY = h * 0.44;
+    ctx.beginPath();
+    ctx.arc(w / 2, playY, playR, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(237,237,235,0.14)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(237,237,235,0.52)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Play triangle
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 10, playY - 15);
+    ctx.lineTo(w / 2 + 16, playY);
+    ctx.lineTo(w / 2 - 10, playY + 15);
+    ctx.closePath();
+    ctx.fillStyle = "#ededeb";
+    ctx.fill();
+
+    // Bottom editorial title
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ededeb";
+    ctx.font = `italic 400 ${isPortrait ? 38 : 48}px Newsreader, Georgia, serif`;
+    wrapCanvasText(ctx, slot.title, w / 2, h - (isPortrait ? 148 : 112), w - 92, isPortrait ? 44 : 54);
+
+    ctx.fillStyle = "rgba(237,237,235,0.68)";
+    ctx.font = `500 ${isPortrait ? 14 : 15}px Geist, sans-serif`;
+    ctx.fillText("WATCH PREVIEW  ·  " + (slot.year || "2026"), w / 2, h - (isPortrait ? 52 : 44));
   } else {
-    ctx.fillStyle = "rgba(138,138,136,0.28)";
-    ctx.font = `italic 400 ${isPortrait ? 30 : 34}px Newsreader, Georgia, serif`;
-    ctx.fillText(`Slot ${String(index + 1).padStart(2, "0")}`, w / 2, h / 2 - 8);
-    ctx.fillStyle = "rgba(92,92,90,0.45)";
-    ctx.font = `400 ${isPortrait ? 14 : 15}px Geist, sans-serif`;
-    ctx.fillText("ADD MP4 CLIP", w / 2, h / 2 + 28);
+    // Subtle but clearly visible upcoming thumbnail frame
+    ctx.fillStyle = "rgba(237,237,235,0.38)";
+    ctx.font = `500 ${isPortrait ? 18 : 20}px Geist, sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText(String(index + 1).padStart(2, "0"), 38, 36);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "rgba(138,138,136,0.45)";
+    ctx.font = `400 ${isPortrait ? 15 : 17}px Geist, sans-serif`;
+    ctx.fillText(isPortrait ? "9:16" : "16:9", w - 38, 38);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(237,237,235,0.38)";
+    ctx.font = `italic 400 ${isPortrait ? 32 : 38}px Newsreader, Georgia, serif`;
+    ctx.fillText(`Slot ${String(index + 1).padStart(2, "0")}`, w / 2, h / 2 - 10);
+    ctx.fillStyle = "rgba(138,138,136,0.48)";
+    ctx.font = `500 ${isPortrait ? 13 : 14}px Geist, sans-serif`;
+    ctx.fillText("DROP THUMB / CLIP", w / 2, h / 2 + 28);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -383,8 +489,11 @@ function initGallery() {
     sphereGroup.add(mesh);
     meshes.push(mesh);
 
-    // Try loading local MP4 texture silently if dropped into media/clips/
-    // If not dropped in yet, try the Drive thumbnail best-effort; otherwise keep the editorial card.
+    // Loading priority:
+    // 1) Local compressed MP4 loop (media/clips/slot-XX.mp4)
+    // 2) Local thumbnail image (media/thumbs/slot-XX.jpg / .png / .webp)
+    // 3) Drive thumbnail best-effort (may be blocked by CORS in WebGL)
+    // 4) Rich styled thumbnail canvas card
     const tryDriveThumb = () => {
       if (!slot.driveId || slot.useDriveThumb === false) return;
       const img = new Image();
@@ -392,6 +501,8 @@ function initGallery() {
       img.onload = () => {
         const iTex = new THREE.Texture(img);
         iTex.colorSpace = THREE.SRGBColorSpace;
+        iTex.minFilter = THREE.LinearFilter;
+        iTex.magFilter = THREE.LinearFilter;
         iTex.needsUpdate = true;
         mat.map = iTex;
         mat.needsUpdate = true;
@@ -399,10 +510,42 @@ function initGallery() {
       img.src = getDriveThumbUrl(slot.driveId);
     };
 
+    const tryLocalThumb = () => {
+      if (!slot.thumb) {
+        tryDriveThumb();
+        return;
+      }
+      const candidates = [slot.thumb];
+      if (slot.thumb.endsWith(".jpg")) {
+        candidates.push(slot.thumb.replace(/\.jpg$/, ".png"));
+        candidates.push(slot.thumb.replace(/\.jpg$/, ".webp"));
+      }
+      (async () => {
+        for (const url of candidates) {
+          const exists = await checkLocalFileExists(url);
+          if (exists) {
+            const img = new Image();
+            img.onload = () => {
+              const iTex = new THREE.Texture(img);
+              iTex.colorSpace = THREE.SRGBColorSpace;
+              iTex.minFilter = THREE.LinearFilter;
+              iTex.magFilter = THREE.LinearFilter;
+              iTex.needsUpdate = true;
+              mat.map = iTex;
+              mat.needsUpdate = true;
+            };
+            img.src = url;
+            return;
+          }
+        }
+        tryDriveThumb();
+      })();
+    };
+
     if (slot.src) {
       checkLocalFileExists(slot.src).then((exists) => {
         if (!exists) {
-          tryDriveThumb();
+          tryLocalThumb();
           return;
         }
         const video = document.createElement("video");
@@ -424,7 +567,7 @@ function initGallery() {
         }, { once: true });
       });
     } else {
-      tryDriveThumb();
+      tryLocalThumb();
     }
   });
 
@@ -621,11 +764,14 @@ function initGallery() {
 
         mesh.getWorldPosition(tempVec);
         const depthNorm = THREE.MathUtils.clamp((tempVec.z + 4.4) / 8.8, 0, 1);
+        const hasClip = Boolean(mesh.userData.slot.driveId || mesh.userData.hasLocalVideo);
+        const minOp = hasClip ? 0.56 : 0.28;
+        const maxOp = hasClip ? 1.0 : 0.72;
         const targetOpacity = zoomedMesh
           ? 0.14
           : isHovered
             ? 1.0
-            : THREE.MathUtils.lerp(0.32, 0.98, depthNorm);
+            : THREE.MathUtils.lerp(minOp, maxOp, depthNorm);
         mesh.material.opacity = THREE.MathUtils.lerp(mesh.material.opacity, targetOpacity, 0.1);
       }
     }
@@ -721,17 +867,44 @@ function initProjects() {
     const mediaEl = card.querySelector(".proj-media");
     let hasLocal = false;
 
+    const appendProjectThumbOrDrive = () => {
+      const tryDrive = () => {
+        if (!item.driveId) return;
+        const img = document.createElement("img");
+        img.src = getDriveThumbUrl(item.driveId);
+        img.alt = item.title;
+        img.loading = "lazy";
+        img.onerror = () => img.remove();
+        mediaEl.appendChild(img);
+      };
+      if (!item.thumb) {
+        tryDrive();
+        return;
+      }
+      const candidates = [item.thumb];
+      if (item.thumb.endsWith(".jpg")) {
+        candidates.push(item.thumb.replace(/\.jpg$/, ".png"));
+        candidates.push(item.thumb.replace(/\.jpg$/, ".webp"));
+      }
+      (async () => {
+        for (const url of candidates) {
+          if (await checkLocalFileExists(url)) {
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = item.title;
+            img.loading = "lazy";
+            mediaEl.appendChild(img);
+            return;
+          }
+        }
+        tryDrive();
+      })();
+    };
+
     if (item.src) {
       checkLocalFileExists(item.src).then((exists) => {
         if (!exists) {
-          if (item.driveId) {
-            const img = document.createElement("img");
-            img.src = getDriveThumbUrl(item.driveId);
-            img.alt = item.title;
-            img.loading = "lazy";
-            img.onerror = () => img.remove();
-            mediaEl.appendChild(img);
-          }
+          appendProjectThumbOrDrive();
           return;
         }
         hasLocal = true;
@@ -744,13 +917,8 @@ function initProjects() {
         mediaEl.appendChild(video);
         video.play().catch(() => {});
       });
-    } else if (item.driveId) {
-      const img = document.createElement("img");
-      img.src = getDriveThumbUrl(item.driveId);
-      img.alt = item.title;
-      img.loading = "lazy";
-      img.onerror = () => img.remove();
-      mediaEl.appendChild(img);
+    } else {
+      appendProjectThumbOrDrive();
     }
 
     card.addEventListener("pointerenter", () => {

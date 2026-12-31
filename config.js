@@ -29,8 +29,10 @@ export const GALLERY_SLOTS = [
   {
     id: "slot-01",
     src: "./media/clips/slot-01.mp4",
+    thumb: "./media/thumbs/slot-01.jpg",
     driveId: "143BhJe87YloCyB7CPMd1LFjsjfb65d22",
     aspect: "9:16",
+    palette: ["#2a231c", "#141110", "#4d3826"],
     title: "Apex — Final Render",
     category: "Edit",
     year: "2026",
@@ -40,8 +42,10 @@ export const GALLERY_SLOTS = [
   {
     id: "slot-02",
     src: "./media/clips/slot-02.mp4",
+    thumb: "./media/thumbs/slot-02.jpg",
     driveId: "1PQCzr2FnnvRLdRtoiFuu7V1gsDGBqJK-",
     aspect: "9:16",
+    palette: ["#1b242e", "#0f1216", "#2f4354"],
     title: "Barrie Vertical Final",
     category: "Reel",
     year: "2026",
@@ -51,8 +55,10 @@ export const GALLERY_SLOTS = [
   {
     id: "slot-03",
     src: "./media/clips/slot-03.mp4",
+    thumb: "./media/thumbs/slot-03.jpg",
     driveId: "12YUkCcSaH-UUpFfr4aGgtpRfnTEzzXR5",
     aspect: "16:9",
+    palette: ["#232629", "#111214", "#464d54"],
     title: "Design Business Client",
     category: "Client Work",
     year: "2026",
@@ -62,8 +68,10 @@ export const GALLERY_SLOTS = [
   {
     id: "slot-04",
     src: "./media/clips/slot-04.mp4",
+    thumb: "./media/thumbs/slot-04.jpg",
     driveId: "1OtBp3Wj0_jBaiAClejmBPsYja1ynyGq8",
     aspect: "9:16",
+    palette: ["#1a2826", "#0e1413", "#2b4a45"],
     title: "Teeth Regrowing — Educational",
     category: "Educational",
     year: "2026",
@@ -73,8 +81,10 @@ export const GALLERY_SLOTS = [
   {
     id: "slot-05",
     src: "./media/clips/slot-05.mp4",
+    thumb: "./media/thumbs/slot-05.jpg",
     driveId: "1wLtj1ZM08_NTpV1FONUSIpWzta7gtGUb",
     aspect: "9:16",
+    palette: ["#2a1e2e", "#120e14", "#4d3257"],
     title: "Music Video — Test Subject",
     category: "Music Video",
     year: "2026",
@@ -84,8 +94,10 @@ export const GALLERY_SLOTS = [
   {
     id: "slot-06",
     src: "./media/clips/slot-06.mp4",
+    thumb: "./media/thumbs/slot-06.jpg",
     driveId: "15oCQPRz3YHIbW6jtBydx_wT6fMHZnFwK",
     aspect: "16:9",
+    palette: ["#2b241d", "#13110f", "#574331"],
     title: "Renovation — Final",
     category: "Showcase",
     year: "2026",
@@ -93,18 +105,19 @@ export const GALLERY_SLOTS = [
     tags: ["16:9 Widescreen", "Transformation", "Final Render"],
   },
 
-  // --- Placeholder Slots 07–20 (drop slot-XX.mp4 into media/clips/) ---
+  // --- Placeholder Slots 07–20 (drop slot-XX.mp4 or thumbs into media/) ---
   ...Array.from({ length: 14 }, (_, idx) => {
     const num = String(idx + 7).padStart(2, "0");
     return {
       id: `slot-${num}`,
       src: `./media/clips/slot-${num}.mp4`,
+      thumb: `./media/thumbs/slot-${num}.jpg`,
       driveId: null,
       aspect: idx % 3 === 1 ? "9:16" : "16:9",
       title: `Untitled Clip ${num}`,
       category: "Upcoming",
       year: "2026",
-      description: `Placeholder slot ${num}. Drop media/clips/slot-${num}.mp4 and update its details inside config.js.`,
+      description: `Placeholder slot ${num}. Drop media/clips/slot-${num}.mp4 (or media/thumbs/slot-${num}.jpg) and update its details inside config.js.`,
       tags: ["Slot " + num, "16:9 / 9:16", "Editable"],
     };
   }),
@@ -130,6 +143,7 @@ export const PROJECTS = {
       description:
         "Clean landscape showcase cut for a design business client, pairing tight pacing with crisp visual presentation.",
       src: "./media/clips/proj-01.mp4",
+      thumb: "./media/thumbs/proj-01.jpg",
       driveId: "12YUkCcSaH-UUpFfr4aGgtpRfnTEzzXR5",
     },
     {
@@ -143,6 +157,7 @@ export const PROJECTS = {
       description:
         "Rhythmic transformation edits, smooth transitions, and high-retention pacing built for both widescreen and vertical formats.",
       src: "./media/clips/proj-02.mp4",
+      thumb: "./media/thumbs/proj-02.jpg",
       driveId: "15oCQPRz3YHIbW6jtBydx_wT6fMHZnFwK",
     },
     {
